@@ -1,0 +1,4 @@
+interface:
+  display_name: "山野小狐 · 越野跑回放"
+  short_description: "把高驰或 FIT 轨迹、沿途实拍和补给站动作合成为山野小狐越野回放视频"
+  default_prompt: "用 $trail-replay 从 COROS 导出指定比赛的 FIT，按最新时间轴制作山野小狐运动回放。"

@@ -1,0 +1,7 @@
+{
+  "resolution": [1920, 1080], "fps": 30, "duration": "auto",
+  "photo_seconds": 1, "video_seconds": 3, "action_seconds": 2,
+  "seed": null, "music_enabled": true, "music_style": "upbeat-adventure",
+  "utc_offset": 8, "media": [], "device": "", "location": "",
+  "event": "越野跑", "category": "", "terrain_credit": "MAPZEN  /  TERRARIUM"
+}

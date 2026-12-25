@@ -1,0 +1,9 @@
+{
+  "fit": "activity.fit",
+  "name": "山径",
+  "category": "10K",
+  "event": "山径挑战赛",
+  "fetch_terrain": true,
+  "music_enabled": false,
+  "utc_offset": 8
+}
