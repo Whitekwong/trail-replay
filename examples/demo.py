@@ -11,17 +11,17 @@ root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--skill-dir", type=Path, default=root)
+parser.add_argument("--music", type=Path)
 args = parser.parse_args()
 root = args.skill_dir.resolve()
 sys.path.insert(0, str(root / "scripts"))
 sys.path.insert(0, str(root / "runtime"))
 import cv2
 import numpy as np
-from compose import export
+from compose import deliver
 from map import build
 from render import renderer
 from timeline import plan
-from verify import verify
 
 
 def demo(out):
@@ -41,7 +41,8 @@ def demo(out):
         event="山野小狐",
         location="虚构路线",
         terrain_credit="PROCEDURAL DEMO",
-        music_enabled=False,
+        audio_mode="both" if args.music else "silent",
+        music=str(args.music) if args.music else None,
         duration=17,
         resolution=[1280, 720],
         fps=24,
@@ -96,9 +97,7 @@ def demo(out):
         land, xy = build(cfg, lat, lon)
     schedule = plan(cfg, data)
     frame, media = renderer(cfg, data, schedule, land, xy)
-    export(frame, media, cfg, schedule, out)
-    verify(out, cfg, schedule)
-    print(out)
+    print(deliver(frame, media, cfg, schedule, out))
 
 
 if __name__ == "__main__":

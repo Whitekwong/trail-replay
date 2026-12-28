@@ -7,12 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "runtime"))
 import cv2
-from compose import export
+from compose import audio_mode, deliver, music_brief
 from map import build
 from parse_fit import read
 from render import renderer
 from timeline import plan
-from verify import verify
 
 
 def main():
@@ -25,14 +24,11 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.suffix.lower() != ".mp4":
         parser.error("输出应为 mp4")
-    if not args.preview and any(
-        out.with_suffix(s).exists() for s in (".mp4", ".jpg", ".json")
-    ):
-        parser.error("文件已存在，请换用新的输出名")
     cfg = json.loads(
         (ROOT / "assets/presets/mountain-fox.json").read_text(encoding="utf8")
     )
     settings = Path.home() / ".config" / "trail-replay" / "settings.json"
+    custom = {}
     if settings.is_file():
         custom = json.loads(settings.read_text(encoding="utf-8-sig"))
         allowed = {
@@ -42,6 +38,7 @@ def main():
             "video_seconds",
             "action_seconds",
             "duration",
+            "audio_mode",
             "music_enabled",
             "music_style",
             "utc_offset",
@@ -50,7 +47,11 @@ def main():
         if set(custom) - allowed:
             parser.error("个人设置包含不支持的键 " + str(sorted(set(custom) - allowed)))
         cfg.update(custom)
-    cfg.update(json.loads(args.config.read_text(encoding="utf-8-sig")))
+    activity = json.loads(args.config.read_text(encoding="utf-8-sig"))
+    for layer in (custom, activity):
+        if "audio_mode" in layer or "music_enabled" in layer:
+            cfg["audio_mode"] = audio_mode(layer)
+    cfg.update(activity)
     os.chdir(args.config.resolve().parent)
     if not cfg.get("name") or not cfg.get("fit"):
         parser.error("需要 name 和 fit")
@@ -79,7 +80,8 @@ def main():
         fps=fps,
         resolution=cfg["resolution"],
         duration_s=schedule["frames"] / fps,
-        music=cfg["music_enabled"],
+        audio_mode=audio_mode(cfg),
+        music_brief=music_brief(cfg, schedule) if audio_mode(cfg) != "silent" else None,
         actions=[
             dict(
                 station=(data["cp"][j][1] + " " + data["cp"][j][2])
@@ -112,13 +114,16 @@ def main():
             im.save(out.with_name(out.stem + f"-{i:05d}.jpg"), quality=91)
         media.close()
         return
-    export(frame, media, cfg, schedule, out)
-    summary["samples_checked"] = verify(out, cfg, schedule)
+    report = deliver(frame, media, cfg, schedule, out)
+    summary.update(report)
+    summary["music"] = "music" in report["videos"]
     summary["decoded_frames"] = schedule["frames"]
     out.with_suffix(".json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8"
     )
-    print("Verified", out)
+    print("Verified", report["videos"])
+    if "warning" in report:
+        print(report["warning"], file=sys.stderr)
 
 
 if __name__ == "__main__":

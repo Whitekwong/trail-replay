@@ -2,17 +2,19 @@
 
 把一条带 GPS 的 FIT 轨迹变成越野跑回放。小狐沿山脊跑过补给站，在终点跳起领奖。照片和实拍短片按运动时刻出现，底部同步显示配速、心率和海拔变化。
 
-[观看 17 秒演示](https://github.com/Whitekwong/trail-replay/releases/download/v1.0.0/trail-replay-demo.mp4) · [下载 v1.0.0](https://github.com/Whitekwong/trail-replay/releases/tag/v1.0.0) · [配置参数](references/config.md)
+[无音乐版演示](https://github.com/Whitekwong/trail-replay/releases/download/v1.1.0/trail-replay-silent.mp4) · [运动配乐版演示](https://github.com/Whitekwong/trail-replay/releases/download/v1.1.0/trail-replay-sport.mp4) · [下载 v1.1.0](https://github.com/Whitekwong/trail-replay/releases/tag/v1.1.0) · [配置参数](references/config.md)
 
 ![松风 10K 虚构路线完赛画面](examples/preview.jpg)
 
-示例使用程序生成的地形和模拟数据。项目不附带真实运动记录、个人照片、账号信息、系统字体或音乐。
+示例使用程序生成的地形和模拟数据。源码包不附带真实运动记录、个人照片、账号信息、系统字体或音乐。
+
+默认一次渲染交付两份视频。**无音乐版**可直接用于二次剪辑，**运动配乐版**使用同一画面，按项目和冲线时间安排器乐。可指定只要其中一版。
 
 ## 在 Codex 中安装
 
 把发布页的 ZIP 交给 Codex，或在有仓库访问权限时发送下面的请求。
 
-> 请从 Whitekwong/trail-replay 的 v1.0.0 安装山野小狐 Skill。用安装脚本检查中文字体和视频编码，成功后用虚构路线跑一次演示。
+> 请从 Whitekwong/trail-replay 的 v1.1.0 安装山野小狐 Skill。用安装脚本检查中文字体和视频编码，成功后用虚构路线跑一次演示。
 
 首次安装需 Python 3.10 或更新版本、pip 和中文字体，推荐 64 位 Python 3.12。安装器只在当前用户的 Codex Skills 目录放置代码和独立依赖。源码包首次安装需要网络。Windows x64 离线包自带 Python 3.12 对应的依赖轮子，仍需要本机有 Python 3.12、pip 和中文字体。
 
@@ -42,11 +44,11 @@ sh install.sh
 
 在新会话中输入任一请求。若没有出现该 Skill，重启 Codex 后再试。
 
-> $trail-replay 用我上传的 FIT 制作山野小狐回放。横屏，静音，照片每张一秒。
+> $trail-replay 用我上传的 FIT 制作山野小狐回放。横屏，照片每张一秒，冲线时音乐更有力量。
 
 > $trail-replay 从已连接的 COROS 导出我昨天越野跑的 FIT，核对最新实拍时间轴，做一条 60 秒竖屏回放。
 
-使用本地 FIT 可跳过 COROS。高驰查询需要使用者自己连接账号。配乐需要可用的 Sound 插件或本地授权音轨，命令行本身只做音视频合成。
+使用本地 FIT 可跳过 COROS。高驰查询需要使用者自己连接账号。配乐需要可用的 Sound 插件或本地授权音轨，命令行本身只做音视频合成。要用本地音轨，请在 race.json 中加入 `"music": "sport.wav"`。默认双版模式缺少有效音乐时只输出无音乐版并提示。只要单版可设置 `"audio_mode": "silent"` 或 `"audio_mode": "music"`。
 
 无 Codex 时也能运行。下列命令中的 python 请替换成安装时打印的解释器。路径示例以默认安装目录为准。示例脚本在解压后的源码包中运行。
 
@@ -57,7 +59,7 @@ python -B -X utf8 examples/demo.py demo.mp4 --skill-dir "$skill"
 python -B -X utf8 "$skill/scripts/replay.py" race.json output.mp4
 ~~~
 
-制作自己的视频时，复制 [示例配置](examples/race.example.json) 为 race.json，替换 FIT 路径、名称和组别。地形服务会看到所请求的瓦片区域，离线制作需另备覆盖路线的 [DEM 缓存](references/config.md)。结果包括 MP4、完赛封面 JPG 和校验 JSON。使用新的输出名以保留旧成片。
+制作自己的视频时，复制 [示例配置](examples/race.example.json) 为 race.json，替换 FIT 路径、名称和组别。地形服务会看到所请求的瓦片区域，离线制作需另备覆盖路线的 [DEM 缓存](references/config.md)。结果包括 MP4、完赛封面 JPG 和校验 JSON。虚构演示默认静音，给 demo.py 追加 `--music sport.wav` 即可同时生成两版。使用新的输出名以保留旧成片。
 
 ## 偏好和升级
 

@@ -4,6 +4,6 @@
   "category": "10K",
   "event": "山径挑战赛",
   "fetch_terrain": true,
-  "music_enabled": false,
+  "audio_mode": "both",
   "utc_offset": 8
 }
