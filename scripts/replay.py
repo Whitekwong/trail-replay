@@ -7,11 +7,49 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "runtime"))
 import cv2
-from compose import audio_mode, deliver, music_brief
+from compose import audio_mode, deliver, music_brief, output_paths
 from map import build
 from parse_fit import read
 from render import renderer
 from timeline import plan
+
+
+def jobs(cfg, out):
+    """Resolve both orientations before rendering so a late name collision cannot split a set."""
+    mode = cfg.get("orientation", "both")
+    if mode not in ("both", "landscape", "portrait"):
+        raise ValueError("orientation 应为 both、landscape 或 portrait")
+    short, long = sorted(cfg["resolution"])
+    result = []
+    for direction, suffix, size in (
+        ("landscape", "横屏", [long, short]),
+        ("portrait", "竖屏", [short, long]),
+    ):
+        if mode not in ("both", direction):
+            continue
+        target = out.with_name(f"{out.stem}_{suffix}.mp4") if mode == "both" else out
+        result.append((cfg | {"resolution": size, "orientation": direction}, target))
+    return result
+
+
+def preflight(variants):
+    for cfg, target in variants:
+        paths = output_paths(target, audio_mode(cfg))
+        for file in [
+            *paths.values(),
+            target.with_suffix(".jpg"),
+            target.with_suffix(".json"),
+        ]:
+            if file.exists():
+                raise FileExistsError(f"目标已存在，请更换名称 {file}")
+
+
+def produce(cfg, data, schedule, land, xy, out, preview=False):
+    variants = jobs(cfg, out)
+    if not preview:
+        preflight(variants)
+    for variant, target in variants:
+        render_variant(variant, data, schedule, land, xy, target, preview)
 
 
 def main():
@@ -34,6 +72,7 @@ def main():
         allowed = {
             "fps",
             "resolution",
+            "orientation",
             "photo_seconds",
             "video_seconds",
             "action_seconds",
@@ -67,6 +106,11 @@ def main():
     cv2.setNumThreads(3)
     data = read(cfg)
     schedule = plan(cfg, data)
+    land, xy = build(cfg, data["lat"], data["lon"])
+    produce(cfg, data, schedule, land, xy, out, args.preview)
+
+
+def render_variant(cfg, data, schedule, land, xy, out, preview):
     fps = cfg["fps"]
     summary = dict(
         name=cfg["name"],
@@ -79,6 +123,7 @@ def main():
         frames=schedule["frames"],
         fps=fps,
         resolution=cfg["resolution"],
+        orientation=cfg["orientation"],
         duration_s=schedule["frames"] / fps,
         audio_mode=audio_mode(cfg),
         music_brief=music_brief(cfg, schedule) if audio_mode(cfg) != "silent" else None,
@@ -99,9 +144,8 @@ def main():
         ],
     )
     print(json.dumps(summary, ensure_ascii=False), flush=True)
-    land, xy = build(cfg, data["lat"], data["lon"])
     frame, media = renderer(cfg, data, schedule, land, xy)
-    if args.preview:
+    if preview:
         for i in sorted(
             set(
                 [0, schedule["frames"] - 1]

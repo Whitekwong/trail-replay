@@ -1,6 +1,6 @@
 # 配置与执行
 
-使用安装时的 Python 解释器。执行 scripts/doctor.py 检查依赖、中文字体和 H.264 编码。Windows 默认优先使用 Codex 内置解释器。macOS、Linux 可用 python3。个人配置位于 ~/.config/trail-replay/settings.json，可覆盖模板的分辨率、帧率、事件时长、配乐开关和风格、时区与随机种子，活动文件中的同名字段优先。source 可填 COROS，默认显示 FIT。
+使用安装时的 Python 解释器。执行 scripts/doctor.py 检查依赖、中文字体和 H.264 编码。Windows 默认优先使用 Codex 内置解释器。macOS、Linux 可用 python3。个人配置位于 ~/.config/trail-replay/settings.json，可覆盖模板的方向、分辨率、帧率、事件时长、配乐开关和风格、时区与随机种子，活动文件中的同名字段优先。source 可填 COROS，默认显示 FIT。
 
 在当前工作区的 PowerShell 中执行。输出路径相对于当前工作区，配置内的素材路径相对于配置文件所在目录。
 
@@ -24,7 +24,9 @@ $entry = Join-Path $skills 'trail-replay/scripts/replay.py'
   "fetch_terrain": true,
   "utc_offset": 8,
   "laps": "laps.json",
-  "music_enabled": false,
+  "orientation": "both",
+  "audio_mode": "both",
+  "music": "sport.wav",
   "media": [
     {"path": "01.jpg", "seconds_at": 500, "title": "林间小道"},
     {"path": "02.mp4", "seconds_at": 2350, "title": "补给站", "trim": 2, "seconds": 3, "action": "water"}
@@ -38,9 +40,17 @@ $entry = Join-Path $skills 'trail-replay/scripts/replay.py'
 - media 是全部本地照片与视频的列表。每项用 seconds_at 表示距起跑秒数，或 time 表示带时区的 ISO 时间。title 为可选短标题，视频的 trim 为起始秒，seconds 为剪辑时长。支持常见 JPG、PNG、MP4、MOV。实拍默认静音，竖横屏素材等比显示。为保持帧数及可读性，照片和动作按事件依次展示。动作优先采用明确指定值，再选相距 30 分钟内最近站点的实拍提示，其余按活动时间作种子抽取，可用 seed 固定复现。
 - checkpoints 可替代 laps，例如 [{"seconds":2300,"name":"CP1山谷","action":"noodles"}]，不含终点。action 支持 water、noodles、chicken、nap、tired。只有终点自动领奖。心率、海拔缺失时隐藏或标记，GPS 空缺按时间插值，累计爬升依据高度正向变化按 FIT 总爬升校准。单次活动 FIT 需要有效 GPS，不支持跨日期变更线的路线和多项运动合并文件。
 
+## 画面方向
+
+默认 orientation=both。resolution 的长短边决定清晰度，orientation 决定实际方向。默认 1080p，也可用 [1280,720] 导出 720p。升级前仅靠 resolution 指定单个方向的配置，请补充 orientation。用户只要一个方向时设置 landscape 或 portrait，输出名沿用原规则。
+
+请求 output.mp4 并保持两项默认值时，每个方向单独生成领奖 JPG 和校验 JSON，四支视频分别为 output_横屏_无音乐版.mp4、output_横屏_运动配乐版.mp4、output_竖屏_无音乐版.mp4、output_竖屏_运动配乐版.mp4。单一音频模式下，双方向输出 output_横屏.mp4 与 output_竖屏.mp4。全部目标文件会在渲染前检查重名。
+
+竖屏使用独立地图取景和缩放，实拍出现时将小狐移到左侧。按 1080×1920 设计，主要文字位于 x≈60–895、y≈145–1540，给互动按钮和发布文案留出空间。此范围是排版选择，不能保证每个客户端或展开后的文案都不遮挡。使用同一份运动数据、预览时间轴与本地音轨，核对两份报告的帧数、动作和实拍时间。
+
 ## 运动配乐与核验
 
-| audio_mode | 请求 output.mp4 时的结果 |
+| audio_mode | 仅选一个方向时请求 output.mp4 的结果 |
 | --- | --- |
 | both（默认） | output_无音乐版.mp4 和 output_运动配乐版.mp4 |
 | silent | 只有 output.mp4，无音轨 |

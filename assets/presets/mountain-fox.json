@@ -1,4 +1,5 @@
 {
+  "orientation": "both",
   "resolution": [1920, 1080], "fps": 30, "duration": "auto",
   "photo_seconds": 1, "video_seconds": 3, "action_seconds": 2,
   "seed": null, "audio_mode": "both", "music_style": "",

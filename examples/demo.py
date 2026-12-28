@@ -12,21 +12,22 @@ parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--skill-dir", type=Path, default=root)
 parser.add_argument("--music", type=Path)
+parser.add_argument(
+    "--orientation", choices=["both", "landscape", "portrait"], default="both"
+)
+parser.add_argument("--preview", action="store_true")
 args = parser.parse_args()
 root = args.skill_dir.resolve()
 sys.path.insert(0, str(root / "scripts"))
 sys.path.insert(0, str(root / "runtime"))
 import cv2
 import numpy as np
-from compose import deliver
 from map import build
-from render import renderer
+from replay import produce
 from timeline import plan
 
 
 def demo(out):
-    if any(out.with_suffix(s).exists() for s in (".mp4", ".jpg")):
-        raise SystemExit("请换一个新的文件名")
     if out.suffix != ".mp4":
         raise SystemExit("输出扩展名应为 .mp4")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -44,7 +45,7 @@ def demo(out):
         audio_mode="both" if args.music else "silent",
         music=str(args.music) if args.music else None,
         duration=17,
-        resolution=[1280, 720],
+        orientation=args.orientation,
         fps=24,
     )
     t = np.arange(3901)
@@ -78,14 +79,14 @@ def demo(out):
         T=t,
         clock=t,
         start=datetime(2026, 1, 1, 7, tzinfo=timezone.utc),
-        elapsed=t[-1],
+        elapsed=int(t[-1]),
         D=10 * dist / dist[-1],
         alt=alt,
         speed=9.6 + 2 * np.sin(theta * 4),
         heart=144 - 12 * np.sin(theta * 3),
         avg_hr=144,
         has_alt=True,
-        ascent=gain[-1],
+        ascent=float(gain[-1]),
         gain=gain,
         cp=[(1100, "CP1", "松林", "noodles"), (2800, "CP2", "山脊", "nap")],
     )
@@ -96,8 +97,7 @@ def demo(out):
         lon = (u + 0.5) / 1024 * 360 - 180
         land, xy = build(cfg, lat, lon)
     schedule = plan(cfg, data)
-    frame, media = renderer(cfg, data, schedule, land, xy)
-    print(deliver(frame, media, cfg, schedule, out))
+    produce(cfg, data, schedule, land, xy, out, args.preview)
 
 
 if __name__ == "__main__":
